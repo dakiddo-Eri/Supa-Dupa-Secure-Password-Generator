@@ -7,43 +7,45 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
+#cool word list
 DICEWARE_WORDS = [
     "abacus", "abdomen", "abdominal", "abide", "abiding", "ability", "ablaze", "able",
-    "abnormal", "abrasion", "abrasive", "abreast", "abridge", "abroad", "abruptly", "absensce",
+    "abnormal", "abrasion", "abrasive", "abreast", "abridge", "abroad", "abruptly", "absence",
     "absentee", "absently", "absinthe", "absolute", "absolve", "abstain", "abstract", "absurd",
     "accent", "acclaim", "acclimate", "accompany", "account", "accuracy", "accurate", "accustom",
-    "acetone", "achiness", "aching", "acid", "acorn", "acquaint", "aquire", "acre",
+    "acetone", "achiness", "aching", "acid", "acorn", "acquaint", "acquire", "acre",
     "acrobat", "acronym", "acting", "action", "activate", "activator", "active", "activism",
     "activist", "activity", "actress", "acts", "acutely", "acuteness", "aeration", "aerobics",
     "aerosol", "aerospace", "afar", "affair", "affected", "affecting", "affection", "affidavit",
-    "affiliate", "affirm", "affix", "afflicted", "affluent", "'afford", "affront", "aflame",
+    "affiliate", "affirm", "affix", "afflicted", "affluent", "afford", "affront", "aflame",
     "afloat", "afoot", "afraid", "afterglow", "afterlife", "aftermath", "aftermost", "afternoon",
     "aged", "ageless", "agency", "agenda", "agent", "aggregate", "aghast", "agile",
     "agility", "aging", "agnostic", "agonize", "agonizing", "agony", "agreeable", "agreeably",
     "agreed", "agreeing", "agreement", "aground", "ahead", "ahoy", "aide", "aids",
     "aim", "ajar", "alabaster", "alarm", "albatross", "album", "alfalfa", "algebra",
-    "algorithm", "alias", "alibi", "aliendable", "alienate", "aliens", "alike", "alive",
+    "algorithm", "alias", "alibi", "alienable", "alienate", "aliens", "alike", "alive",
     "alkaline", "alkalize", "almanac", "almighty", "almost", "aloe", "aloft", "aloha",
     "alone", "alongside", "aloof", "alphabet", "alpine", "already", "also", "altar",
-    "altered", "altering", "alternate", "although", "altitude", "alto", "aluminum" "alumni",
-    "always", "amaretto", "amaze", "amazingly", "amber", "ambiance", "ambiguity", "ambigous",
+    "altered", "altering", "alternate", "although", "altitude", "alto", "aluminum", "alumni",
+    "always", "amaretto", "amaze", "amazingly", "amber", "ambiance", "ambiguity", "ambiguous",
     "ambition", "ambitious", "ambulance", "ambush", "amendable", "amendment", "amends", "amenity",
-    "amiable", "amicably", "mid", "amigo", "amino", "amiss", "ammonia", "amoonium",
+    "amiable", "amicably", "amid", "amigo", "amino", "amiss", "ammonia", "ammonium",
     "amnesty", "amniotic", "among", "amount", "amperage", "ample", "amplifier", "amplify",
-    "amply", "amuch", "amulet", "amusable", "amused", "amusement", "amuser", "amusing",
+    "amply", "amuck", "amulet", "amusable", "amused", "amusement", "amuser", "amusing",
     "anaconda", "anaerobic", "anagram", "anatomist", "anatomy", "anchor", "anchovy", "ancient",
     "android", "anemia", "anemic", "aneurysm", "anew", "angel", "angelic", "anger",
-    "angled", "angler" , "angles", "angling", "angrily", "angriness", "anguished", "angular",
+    "angled", "angler", "angles", "angling", "angrily", "angriness", "anguished", "angular",
     "animal", "animate", "animating", "animation", "animator", "anime", "animosity", "ankle",
-    "annex", "annotate", "announceer", "annoying", "annually", "annunity", "anointer", "another",
-    "answering", "antacid", "antarctic", "anteater", "anelope", "antennae", "anthem", "anthill",
-    "anthologty", "antibody", "antics", "antidote", "antihero", "antiquely", "antiques", "antiquity",
-    "antirust", "antitoxic", "antitrust", "antiviral", "antivirus", "antler", "antonym", "antsy",
+    "annex", "annotate", "announcer", "annoying", "annually", "annuity", "anointer", "another",
+    "answering", "antacid", "antarctic", "anteater", "antelope", "antennae", "anthem", "anthill",
+    "anthology", "antibody", "antics", "antidote", "antihero", "antiquely", "antiques", "antiquity",
+    "antirust", "antitoxic", "antitrust", "antiviral", "antivirus", "antler", "antonym", "antsy"
 ]
+
 
 @dataclass
 class PasswordPolicy:
-    lenth: int = 20
+    length: int = 20
     min_upper: int = 2
     min_lower: int = 2
     min_digits: int = 2
@@ -51,8 +53,9 @@ class PasswordPolicy:
     exclude_ambiguous: bool = True
     custom_symbols: str = "!@#$%^&*()-_=+[]{}|;:,.<>?"
 
+
 class PasswordGenerator:
-    AMBIGUOUS_CHARS = "001lI"
+    AMBIGUOUS_CHARS = "0O1lI"
 
     @classmethod
     def generate_random(cls, policy: PasswordPolicy) -> str:
@@ -87,7 +90,7 @@ class PasswordGenerator:
 
         pool = ""
         if policy.min_upper > 0 or total_min == 0:
-            pool += upper 
+            pool += upper
         if policy.min_lower > 0 or total_min == 0:
             pool += lower
         if policy.min_digits > 0 or total_min == 0:
@@ -95,4 +98,66 @@ class PasswordGenerator:
         if policy.min_symbols > 0 or total_min == 0:
             pool += symbols
 
-        
+        remaining = policy.length - len(chars)
+        chars.extend(secrets.choice(pool) for _ in range(remaining))
+
+        secrets.SystemRandom().shuffle(chars)
+        return "".join(chars)
+
+    @staticmethod
+    def generate_passphrase(
+        num_words: int = 5,
+        separator: str = "-",
+        capitalize: bool = True,
+        include_number: bool = True,
+    ) -> str:
+        if num_words < 3:
+            raise ValueError("Passphrases should contain at least 3 words for security.")
+
+        words = [secrets.choice(DICEWARE_WORDS) for _ in range(num_words)]
+        if capitalize:
+            words = [w.capitalize() for w in words]
+
+        if include_number:
+            idx = secrets.randbelow(len(words))
+            words[idx] = f"{words[idx]}{secrets.randbelow(100)}"
+
+        return separator.join(words)
+
+    @classmethod
+    def _filter_chars(cls, chars: str, exclude_ambigous: bool) -> str:
+        if not exclude_ambigous:
+            return chars
+        return "".join(c for c in chars if c not in cls.AMBIGUOUS_CHARS)
+
+class VaultCrypto:
+    Iterations = 600_000
+
+    @classmethod
+    def derive_key(cls, master_password: str, salt: bytes) -> bytes:
+        kdf = PBKDF2HMAC(
+            algorithm=hashes.SHA256(),
+            length=32,
+            salt = salt,
+            iterations=cls.ITERATIONS,
+        )
+        return kdf.derive(master_password.encode("utf-8"))
+
+    @staticmethod
+    def generate_salt() -> bytes:
+        return os.urandom(16)
+
+    @staticmethod
+    def encrypt(plaintext: str, key: bytes) -> str:
+        aesgcm = AESGCM(key)
+        nonce = os.urandom(12)
+        ciphertext = aesgcm.encrypt(nonce, plaintext.encode("utf-8"), None)
+        return base64.b64encode(nonce + ciphertext).decode("utf-8")
+
+    @staticmethod
+    def decrypt(token: str, key: bytes) -> str:
+        raw = base64.b64decode(token.encode("utf-8"))
+        nonce, ciphertext = raw[:12], raw[12:]
+        aesgcm = AESGCM(key)
+        plaintext = aesgcm.decrypt(nonce, ciphertext, None)
+        return plaintext.decdoe("utf-8")
