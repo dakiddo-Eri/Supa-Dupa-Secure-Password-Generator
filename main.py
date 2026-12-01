@@ -1,0 +1,233 @@
+import getpass
+import sys
+from rich.console import Console
+from rich.panel import Panel
+from rich.prompt import Confirm, IntPrompt, Prompt
+from rich.table import Table
+from auditor import PasswordAuditor
+from clipboard  import SecureClipboard
+from crypto_engine import PasswordGenerator, PasswordPolicy
+from database import VaultDatabase
+
+console = Console()
+
+def display_audit_report(password: str, report):
+    color = {
+        "VERY STRONG": "bold green",
+        "STRONG": "green",
+        "MODERATE": "yellow",
+        "WEAK": "red",
+        "VERY WEAK": "bold red",
+        "COMPROMISED": "bold white on red",
+    }.get(report.strength_label, "white")
+
+    table = Table(show_header = False, box = None, padding = (0, 2))
+    table.add_row("[bold]Generated Secret:[/bold]", f"[cyan]{password}[/cyan]")
+    table.add_row("[bold]Strength Rating:[/bold]", f"[{color}]{report.strength_label}[/{color}]")
+    table.add_row("[bold]Entropy:[/bold]", f"{report.entropy_bits} bits (Pool: {report.pool_size} chars, Length: {report.length})")
+    table.add_row("[bold]Est. Crack Time:[/bold]", report.crack_time_estimate)
+
+    if report.breach_count is None:
+        breach_str = "[dim]Skipped or offline[/dim]"
+    elif report.breach_count == 0:
+        breach_str = "[green]0 breaches found (Clean, noice)[/green]"
+    else:
+        breach_str = f"[bold red]PWNED ({report.breach_count:,} times)[/bold red]"
+    table.add_row("[bold]HIBP Breach Check:[/bold]", breach_str)
+    console.print(Panel(table, title = "Security Audit Report", border_style = "blue"))
+
+    for warning in report.warnings:
+        console.print(f"  [bold yellow] Warning:[/bold yellow] {warning}")
+
+def flow_generate_random(vault: VaultDatabase):
+    console.print("\n[bold cyan]--- Eri's very cool and kawaii Password Generator ---[/bold cyan]")
+    length = IntPrompt.ask("Password length", default = 20)
+    min_upper = IntPrompt.ask("Minimum uppercase letters", default = 2)
+    min_lower = IntPrompt.ask("Minimum lowercase letters", default = 2)
+    min_digits = IntPrompt.ask("Minimum digits", default = 2)
+    min_symbols = IntPrompt.ask("Minimum symbols", default = 2)
+    exclude_ambiguous = Confirm.ask("Exclude ambigous characters (0, O, 1, l, I)?", default = True)
+    check_breach = Confirm.ask("Verify against Have I Been Pwned API?", default = True)
+
+    policy = PasswordPolicy(
+        length = length,
+        min_upper=min_upper,
+        min_lower=min_lower,
+        min_digits=min_digits,
+        min_symbols=min_symbols,
+        exclude_ambiguous=exclude_ambiguous,
+    )
+
+    try:
+        password = PasswordGenerator.generate_random(policy)
+    except ValueError as e:
+        console.print(f"[bold red]Policy Error:[/bold red] {e}")
+        return
+
+    report = PasswordAuditor.audit(password, check_breaches=check_breach)
+    display_audit_report(password, report)
+    post_generation_actions(vault, password)
+
+def flow_generate_passphrase(vault: VaultDatabase):
+    console.print("\n[bold cyan]--- Diceware Passphrase Generator :3 ---[/bold cyan]")
+    num_words = IntPrompt.ask("Number of words", default=5)
+    separator = Prompt.ask("Word separator", default="-")
+    capitalize = Confirm.ask("Capitalize words?", default=True)
+    include_number = Confirm.ask("Append random number to one word?", default=True)
+    check_breach = Confirm.ask("Verify against Have I Been Pwned API?", default=True)
+
+    try:
+        passphrase = PasswordGenerator.generate_passphrase(
+            num_words=num_words,
+            separator=separator,
+            capitalize=capitalize,
+            include_number=include_number,
+        )
+    except ValueError as e:
+        console.print(f"[bold red]Error:[/bold red] {e}")
+        return
+
+    report = PasswordAuditor.audit(passphrase, check_breaches=check_breach)
+    display_audit_report(passphrase, report)
+    post_generation_actions(vault, passphrase)
+
+def post_generation_actions(vault: VaultDatabase, secret: str):
+    if Confirm.ask("Copy to cliboard (auto-wipes in 20 seconds)?", default=True):
+        if SecureClipboard.copy_with_auto_wipe(secret, timeout_seconds=20):
+            console.print("[green] :) Copied to clipboard. Will auto-clear in 20s. [/green]")
+        else:
+            console.print("[yellow] Clipboard unavailable in this environment. [/yellow]")
+
+    if Confirm.ask("Save this password to your encrypted vault?", default=False):
+        service = Prompt.ask("Service / Website name")
+        username = Prompt.ask("Username / Email")
+        notes = Prompt.ask("Optional notes", default="")
+        vault.add_entry(service, username, secret, notes)
+        console.print(f"[bold green] Saved entry for '{service}' to vault.[/bold green]")
+
+def flow_audit_existing():
+    console.print("\n[bold cyan]--- Audit an Exsisting Password ---[/bold cyan]")
+    candidate = getpass.getpass("Enter the password to audit: ")
+    if not candidate:
+        console.print("[yellow]No password entered.[/yellow]")
+        return
+    check_breach = Confirm.ask("Check Have I Been Pwned database?", default=True)
+    report = PasswordAuditor.audit(candidate, check_breaches=check_breach)
+    display_audit_report("*" * len(candidate), report)
+
+def flow_view_vault(vault: VaultDatabase):
+    console.print("\n[bold cyan]--- Encrypted Vault Entries ---[/bold cyan]")
+    query = Prompt.ask("Filter by Service/username (leave blank for all)", default="")
+    entries = vault.list_entries(query)
+
+    if not entries:
+        console.print("[yellow]No matching entries found.[/yellow]")
+        return
+
+    table = Table(title=f"Vault Records ({len(entries)})")
+    table.add_column("ID", style="dim", width=4)
+    table.add_column("Service", style="bold cyan")
+    table.add_column("Username", style="green")
+    table.add_column("Password", style="magenta")
+    table.add_column("Notes", style="dim")
+    table.add_column("Created", style="dim")
+
+    reveal = Confirm.ask("Reveal passwords in terminal table?", default=False)
+    for item in entries:
+        pw_display = item["password"] if reveal else ":3****************:3" #cool password
+        table.add_row(
+            str(item["id"]),
+            item["service"],
+            item["username"],
+            pw_display,
+            item["notes"],
+            item["created_at"]
+        )
+
+    console.print(table)
+
+    action = Prompt.ask(
+        "Action: [c]opy password by ID, [d]elete entry by ID, [Enter] to return",
+        default = ""
+    ).lower()
+
+    if action == "c":
+        target_id = IntPrompt.ask("Enter the ID of the entry to copy")
+        match = next((e for e in entries if e["id"] == target_id), None)
+        if match and SecureClipboard.copy_with_auto_wipe(match["password"], 20):
+            console.print(f"[green] Copied password for {match['service']}, it will clear in 20 seconds. [/green]")
+        else:
+            console.print("[red] Entry not found or clipboard failed. [/red]")
+    elif action == "d":
+        target_id = IntPrompt.ask("Enter the ID of the entry to delete")
+        if Confirm.ask(f"Permanently delete entry ID #{target_id}? This cannot be undone.", default=False):
+            if vault.delete_entry(target_id):
+                console.print(f"[green] Entry ID #{target_id} deleted. [/green]")
+            else:
+                console.print("[red] Entry not found. [/red]")
+
+def authenticate_vault(vault: VaultDatabase):
+    if not vault.is_initialized():
+        console.print(Panel("Welcome to VaultGuard! Lets get you set up on that supa secure vault!", style="bold green"))
+        while True:
+            pw1 = getpass.getpass("Create a master password for your vault, (min 12 chars): ")
+            if len(pw1) < 12:
+                console.print("[red]Password too short. Please use at least 12 characters so you don't get hussed.[/red]")
+                continue
+            pw2 = getpass.getpass("Confirm Master Password: ")
+            if pw1 != pw2:
+                console.print("[red]Passwords do not match. Try again.[/red]")
+                continue
+            vault.initialize_vault(pw1)
+            console.print("[bold green] Vault initialized and unlocked! Remember your master password, it cannot be recovered. [/bold green]")
+            break
+
+    else:
+        for attempt in range(3):
+            pw = getpass.getpass("Enter Master Password to unlock ze vault: ")
+            if vault.unlock_vault(pw):
+                console.print("[bold green] Vault unlocked! [/bold green]")
+                return
+            console.print(f"[red]Incorrect password. {2 - attempt} attempts remaining.[/red]")
+        console.print("[bold red]Too many failed attempts. Exiting.[/bold red]")
+        sys.exit(1)
+
+def main():
+    console.print(
+        Panel.fit(
+            "[bold white]VAULTGUARD[/bold white]\n[dim]Your supa dupa secure password manager and generator[/dim]",
+            border_style="bright_blue",
+        )
+    )
+
+    vault = VaultDatabase("vault.db")
+    try:
+        authenticate_vault(vault)
+
+        while True:
+            console.print("\n[bold cyan]--- Main Menu ---[/bold cyan]")
+            console.print("1. Generate Random Password")
+            console.print("2. Generate Diceware Passphrase")
+            console.print("3. Audit an Existing Password")
+            console.print("4. View Vault Entries")
+            console.print("5. Exit")
+
+            choice = Prompt.ask("Select an option", choices=["1", "2", "3", "4", "5"], default="5")
+
+            if choice == "1":
+                flow_generate_random(vault)
+            elif choice == "2":
+                flow_generate_passphrase(vault)
+            elif choice == "3":
+                flow_audit_existing()
+            elif choice == "4":
+                flow_view_vault(vault)
+            elif choice == "5":
+                console.print("[bold green]Goodbye! Stay secure, and don't get hussed by them scammers![/bold green]")
+                break
+
+    finally:
+        vault.close()
+
+if __name__ == "__main__":
+    main()

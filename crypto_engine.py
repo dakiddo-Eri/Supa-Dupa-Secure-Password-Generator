@@ -59,6 +59,17 @@ class PasswordGenerator:
 
     @classmethod
     def generate_random(cls, policy: PasswordPolicy) -> str:
+        minimums = (
+            policy.min_upper,
+            policy.min_lower,
+            policy.min_digits,
+            policy.min_symbols,
+        )
+        if any(not isinstance(value, int) or value < 0 for value in minimums):
+            raise ValueError("Minimum character counts must be non-negative integers.")
+        if not isinstance(policy.length, int) or policy.length < 0:
+            raise ValueError("Password length must be a non-negative integer.")
+
         total_min = (
             policy.min_upper
             + policy.min_lower
@@ -77,6 +88,16 @@ class PasswordGenerator:
 
         if not any([upper, lower, digits, symbols]):
             raise ValueError("Character pool is empty. Adjust your policy rules.")
+
+        required_pools = (
+            (policy.min_upper, upper, "uppercase"),
+            (policy.min_lower, lower, "lowercase"),
+            (policy.min_digits, digits, "digits"),
+            (policy.min_symbols, symbols, "symbols"),
+        )
+        for minimum, pool, name in required_pools:
+            if minimum > 0 and not pool:
+                raise ValueError(f"The {name} character pool is empty. Adjust your policy rules.")
 
         chars = []
         if policy.min_upper > 0:
@@ -131,7 +152,7 @@ class PasswordGenerator:
         return "".join(c for c in chars if c not in cls.AMBIGUOUS_CHARS)
 
 class VaultCrypto:
-    Iterations = 600_000
+    ITERATIONS = 600_000
 
     @classmethod
     def derive_key(cls, master_password: str, salt: bytes) -> bytes:
@@ -160,4 +181,4 @@ class VaultCrypto:
         nonce, ciphertext = raw[:12], raw[12:]
         aesgcm = AESGCM(key)
         plaintext = aesgcm.decrypt(nonce, ciphertext, None)
-        return plaintext.decdoe("utf-8")
+        return plaintext.decode("utf-8")

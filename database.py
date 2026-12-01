@@ -18,14 +18,14 @@ class VaultDatabase:
         with self.conn:
             self.conn.execute("""
                 CREATE TABLE IF NOT EXISTS metadata (
-                    id INTERGER PRIMARY KEY CHECK (id = 1),
+                        id INTEGER PRIMARY KEY CHECK (id = 1),
                     salt TEXT NOT NULL,
                     canary TEXT NOT NULL
                 )
             """)
             self.conn.execute("""
                 CREATE TABLE IF NOT EXISTS entries (
-                    id INTERGER PRIMARY KEY AUTOINCREMENT,
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
                     service TEXT NOT NULL,
                     username TEXT NOT NULL,
                     encrypted_password TEXT NOT NULL,
@@ -71,6 +71,9 @@ class VaultDatabase:
             pass
         return False
 
+    def unlock_vault(self, master_password: str) -> bool:
+        return self.unlock(master_password)
+
     def add_entry(self, service: str, username: str, password: str, notes: str = ""):
         self._require_unlocked()
         encrypted_pw = VaultCrypto.encrypt(password, self.key)
@@ -107,3 +110,17 @@ class VaultDatabase:
                 "created_at": row["created_at"],
             })
         return results
+
+    def delete_entry(self, entry_id: int) -> bool:
+        self._require_unlocked()
+        with self.conn:
+            cur = self.conn.execute("DELETE FROM entries WHERE id = ?", (entry_id,))
+            return cur.rowcount > 0
+
+    def _require_unlocked(self):
+        if self.key is None:
+            raise PermissionError("Vault is locked. Unlock it with your master password first. Or kawaii catboy comes out and attakes you...")
+
+    def close(self):
+        self.key = None
+        self.conn.close()

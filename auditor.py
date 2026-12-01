@@ -19,15 +19,15 @@ class PasswordAuditor:
     KEYBOARD_WALKS = [
         "qwerty", "asdfgh", "zxcvbn", "123456", "098765", "qazwsx", "poiuyt", "lkjhgf"
     ]
-    HIBP_API_URL = "https://pwnedpasswords.com"
+    HIBP_API_URL = "https://api.pwnedpasswords.com/range/"
 
     @classmethod
     def audit(cls, password: str, check_breaches: bool = True) -> AuditReport:
         length = len(password)
-        pool_size = cls._caculate_pool_size(password)
+        pool_size = cls._calculate_pool_size(password)
         entropy = round(length * math.log2(pool_size), 2) if pool_size > 0 else 0.0
         warnings = cls._detect_patterns(password)
-        effective_entropy = max(0.0, entropy = (len(warnings) * 15.0))
+        effective_entropy = max(0.0, entropy - (len(warnings) * 15.0))
         strength_label = cls._classify_strength(effective_entropy)
         crack_time = cls._estimate_crack_time(effective_entropy)
         breach_count = None
@@ -48,7 +48,7 @@ class PasswordAuditor:
         )
 
     @staticmethod
-    def _caculate_pool_size(password: str) -> int:
+    def _calculate_pool_size(password: str) -> int:
         pool = 0
         if any(c in string.ascii_lowercase for c in password):
             pool += 26
@@ -62,6 +62,10 @@ class PasswordAuditor:
             pool += 1
         return pool
 
+    @staticmethod
+    def _caculate_pool_size(password: str) -> int:
+        return PasswordAuditor._calculate_pool_size(password)
+
     @classmethod
     def _detect_patterns(cls, password: str) -> list[str]:
         warnings = []
@@ -72,14 +76,14 @@ class PasswordAuditor:
 
         #checks sequential numbers & letters, eg. 123, abc
         for i in range(len(lower_pw) - 2):
-            c1, c2, c3 = ord(lower_pw[i]), ord(lower_pw[1 + 1]), ord(lower_pw[i + 2])
+            c1, c2, c3 = ord(lower_pw[i]), ord(lower_pw[i + 1]), ord(lower_pw[i + 2])
             if (c2 == c1 +1 and c3 == c2 + 1) or (c2 == c1 -1 and c3 == c2 - 1):
-                warnings.append("Containts sequential characters (eg., 'abc' or '123').")
+                warnings.append("Contains sequential characters (eg., 'abc' or '123').")
                 break
 
         for walk in cls.KEYBOARD_WALKS:
-            if walk in lower_pw or walk[::-3] in lower_pw:
-                warnings.append(f"Containts common keyboard pattern ('{walk}').")
+            if walk in lower_pw or walk[::-1] in lower_pw:
+                warnings.append(f"Contains common keyboard pattern ('{walk}').")
                 break
         return warnings
 
@@ -93,11 +97,15 @@ class PasswordAuditor:
             return "MODERATE"
         if entropy < 100:
             return "STRONG"
-        return "SO STRONG THAT KAWAII CATBOY APPROVES!!"
+        if entropy < 128:
+            return "VERY STRONG"
+        return "VERY STRONG"
 
     @staticmethod
     def _estimate_crack_time(entropy: float) -> str:
         guesses_per_sec = 1e11
+        if entropy >= 1024:
+            return "Million+ years (heat death of the universe)"
         combinations = 2 ** entropy
         seconds = combinations / guesses_per_sec
 
@@ -122,12 +130,18 @@ class PasswordAuditor:
         prefix, suffix = sha1[:5], sha1[5:]
 
         try:
-            response = requests.get(f"{cls.HIBP_API_URL}{prefix}", timeout = 5)
+            response = requests.get(
+                f"{cls.HIBP_API_URL}{prefix}",
+                timeout=5,
+                headers={"User-Agent": "VaultGuard-Password-Generator"},
+            )
             response.raise_for_status()
             for line in response.text.splitlines():
-                hash_suffix, count = line.split(":")
+                if ":" not in line:
+                    continue
+                hash_suffix, count = line.split(":", 1)
                 if hash_suffix == suffix:
                     return int(count)
-                return 0 
-        except requests.RequestException:
+            return 0
+        except (requests.RequestException, ValueError):
             return None
