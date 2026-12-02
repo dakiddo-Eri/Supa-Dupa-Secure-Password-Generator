@@ -1,0 +1,25 @@
+# Local vault data and SQLite files
+vault.db
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+
+# Local secrets and personal credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+*.credentials
+
+# Python-generated files and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
