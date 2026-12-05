@@ -93,7 +93,7 @@ DICEWARE_WORDS = [
     "Darley", "hi", "hello", "my", "beautiful", "friend", "maybe", "one", "day", "you'll", "see", "this", "when", "we",
     "might", "be", "no", "longer", "together", "but", "I", "hope", "you", "know", "that", "I", "will", "always", "love",
     "and", "I", "will", "never", "forget", "ya", ":3", "just", "know", "that", "I", "will", "always", "be", "there", "for",
-    "you", "as", "long", "as", "I", "can", "call", "you", "Darlin", "<3"
+    "you", "as", "long", "as", "I", "can", "call", "you", "Darlin", "<3",
     #E for bacon and eggs that you should send me, trust
     "eggplant", "eggshell", "eggnog", "eggs", "egret", "eight", "eighty", "eighteen", "eighth", "eighty-eight",
     "eiffel", "eject", "elaborate", "elastic", "elated", "elderly", "elect", "election", "electric", "electron",
@@ -138,12 +138,109 @@ DICEWARE_WORDS = [
     "heartbeat", "hearth", "heartland", "heartless", "heartsick", "hearty", "heatwave", "heavenly", "heavily",
     "heaviness", "heavyweight", "hedge", "hedgehog", "heedful", "heedless", "hefty", "heighten", "heightened",
     #I for interesting stuff
-    #placeholder placeholder placeholder
-    #placeholder placeholder placeholder
-    #x for xcode cuz idk
-    "xenon", "xerox", "xylophone", "xenophobia", "xenophile", "xenolith", "xenogenesis", "xenograft", "xenobiotic"
+    "iceberg", "icebox", "icebreaker", "icecream", "icicle", "iconic", "ideal", "idealist", "identify", "identity",
+    "ideology", "idiom", "idiot", "idle", "idolize", "idyllic", "ignite", "ignition", "ignore", "iguana", "illness",
+    "illusion", "illustrate", "image", "imagery", "imagine", "imbalance", "imbibe", "imitate", "immense", "immerse",
+    "immigrant", "immigrate", "imminent", "immobile", "immortal", "immune", "impact", "impart", "impasse", "impeach",
+    "impede", "impending", "imperfect", "imperial", "impersonate", "impertinent", "impetus", "impinge", "implore",
+    "imply", "import", "important", "impose", "impossible", "impress", "imprint", "imprison", "improper", "improve",
+    "impulse", "inability", "inaccurate", "inaction", "inactive", "inadequate", "inadvertent", "inane", "inanimate",
+    "inappropriate", "inaugurate", "inbound", "inbred", "incapable", "incendiary", "inception", "incidental",
+    "incident", "incision", "incisor", "incline", "include", "inclusive", "income", "incomplete", "incongruous",
+    "inconsequential", "inconsistent", "inconvenient", "incorporate", "incorrect", "increase", "incredible",
+    "increment", "incubate", "incumbent", "indebted", "indecent", "indecisive", "indeed", "indefatigable",
+    "indefensible", "indelible", "independent", "indescribable", "indestructible", "indeterminate", "index",
+    "indicate", "indicator", "indict", "indifference", "indigenous", "indignant", "indignation", "indirect",
+    #J for jack the dud
+    "jacket", "jaguar", "jailbreak", "jailhouse", "jalapeno", "jammer", "jangle", "janitor", "jargon",
+    "jasmine", "jaundice", "jaunt", "jaunty", "javelin", "jawbone", "jaywalk", "jazz", "jealous", "jeans",
+    "jeep", "jellyfish", "jewel", "jigsaw", "jingle", "jockey", "jogging", "joiner", "joint", "joke",
+    "jolly", "journal", "journey", "jovial", "joyful", "joyous", "jubilee", "judgment", "judicial",
+    "judge", "juggernaut", "juggle", "juicy", "jumble", "jumping", "junction", "jungle", "junior", "junkyard",
+    "jurisdiction", "juror", "jury", "justifiable", "justify", "juvenile", "juxtapose", "jigsaw", "jittery",
+    "jubilant", "jubilate", "jubilation", "judicious", "judiciary", "jugular", "juncture", "junta", "jurassic",
+    "jargonize", "jaundiced", "javelin", "jamboree", "jambalaya", "jamboree", "jamboree", "jamboree", "jamboree",
+    #K for kappuchino that you should also send me!
+    "kangaroo", "karaoke", "karate", "karma", "kayak", "keen", "keep", "kettle", "keyhole", "keyboard",
+    "keynote", "keystone", "ketchup", "kettle", "keypad", "keyring", "keystone", "kibosh", "kickoff",
+    "kidnap", "kidney", "kiosk", "kitchen", "kite", "kitten", "knapsack", "knead", "knee", "kneel",
+    "knight", "knit", "knob", "knock", "knot", "know", "knowledge", "known", "knuckle", "kudos",
+    "karate", "kayak", "kaleidoscope", "kaleidoscopic", "kaleidoscopically", "kaleidoscopicness",
+    #L for lmao
+    "labyrinth", "lacerate", "lackadaisical", "laconic", "lagoon", "lair", "lambaste", "lament",
+    "lampoon", "lance", "landscape", "language", "languish", "lanky", "lantern", "lapel", "lapse",
+    "laptop", "larceny", "larder", "lark", "larva", "laser", "large", "larp", "larper", "lanky", "lost",
+    "label", "labor", "laboratory", "laborer", "laborious", "labyrinth", "lace", "lacerate", "lack", "lackluster",
+    "laconic", "lacquer", "landslide", "laminate", "lake", "ladle", "ladie", "lady", "lampoon", "lactose", "lad",
+    "ladder", "lamppost", "lager", "lag", "lagging", "landmark", "lance", "landlady", "landing", "land", "lament",
+    "lock", "locker", "lame", "luster", "lack", "lacking", "lacky", "lore", "landfall", "lane", "lower",
+    #M for Monoreo
+    "macabre", "macaroni", "macaroon", "macaw", "mace", "machete", "machine", "machinery", "machinist", "mackerel",
+    "macro", "mad", "madam", "madcap", "madden", "made", "mademoiselle", "madhouse", "madly", "madman", "madness",
+    "madrigal", "maelstrom", "mastro", "magazine", "magnate", "magnesia", "magnesium", "magnet", "magnetism",
+    "magnetic", "magma", "magnificant", "magnify", "magnitude", "magnolia", "magpie", "mahogany", "maid", "maiden",
+    #N for Nguyen cuz im cool!
+    "nab", "nacho", "nadir", "nag", "nail", "naive", "naivety", "naked", "name", "nameless", "namely", "namesake",
+    "nanny", "nap", "napalm", "nape", "napkin", "narcissus", "narcotic", "narrate", "nanny", "narrative", "narrator",
+    "narrow", "narwhal", "nasal", "nasturtium", "nasty", "natal", "nation", "national", "nationality", "native",
+    "nativity", "natural", "naturalist", "naturall", "nature", "naught", "naughty", "nausea", "nauseate", "nautical",
+    "naval", "nave", "navel", "navigable", "naavigate", "Nguyen", "nog", "no", "nope", "nod", "nodding", "nah",
+    #O for octopus yaya!
+    "oaf", "oafish", "oak", "oakum", "oar", "oarlock", "oarsman", "oasis", "oat", "oath", "oatmeal", "obdurate", "obedience",
+    "obedient", "obelisk", "obese", "obesity", "obey", "obfuscate", "obituary", "object", "objection", "objective", "oblation",
+    "obligate", "obligation", "oblige", "obliging", "oblique", "oblierate", "oblivion", "oblivious", "oblong", "obnoxious",
+    "oboe", "oboist", "obscene", "obscenity", "obsecure", "obobscurity", "observance", "observant", "observation", "observatory",
+    "observe", "observer", "obsess", "obsession", "octopus", "ocular", "oval", "olaf", "opal", "owe", "owie", "oloft",
+    #P for pacman cuz why not
+    "pace", "pacemaker", "pachyderm", "pacific", "pacifier", "pacifism", "pacifist", "pacify", "pack", "package",
+    "packet", "pact", "pad", "paddle", "paddock", "padlock", "padre", "paean", "pagan", "paganism", "page", "pageant",
+    "pageantry", "pagoda", "paid", "Pail", "pain", "Painful", "painkiller", "painless", "pains", "painstakiong",
+    "paint", "paintbrush", "painter", "painting", "pair", "paisley", "pajamas", "pal", "palace", "palatable", "palate",
+    "palatial", "palaver", "pale", "Paleness", "palette", "pay", "payless", "pack", "packing", "packed", "pushy",
+    #Q for quack
+    "quack", "quackery", "quadrangle", "quadrant", "quadrilateral", "quadruped", "quadruple", "quaff", "quagmire",
+    "quail", "quaint", "quake", "qualification", "qualified", "qualifier", "qualify", "qualitative", "quality",
+    "qualm", "quandary", "quantify", "quantitative", "quantity", "quantum", "Quarantine", "quarrel", "quarrelsome",
+    "quarry", "quart", "quarter", "quarterback", "quarterly", "quarters", "quartet", "quarto", "quartz", "quash",
+    "quaver", "quay", "queasy", "quo", "quip",
+    #R for rabbit
+    "rabbit", "rabbi", "rabble", "rabid", "rabies", "raccoon", "race", "racecourse", "racehorse", "racer", "racetrack",
+    "racial", "racism", "racist", "rack", "racket", "racketeer", "racy", "radar", "radial", "radiance", "radiant",
+    "radiate", "radiation", "radiator", "radical", "radio", "radioactive", "radiology", "radish", "radium", "radius",
+    "raffle", "raft", "rafter", "rag", "Ragamuffin", "rage", "ragged", "ragtime", "read", "ready", "reading", "roar",
+    #S for shiping to hackclub
+    "saber", "sable", "sabotage", "saboteur", "sac", "saccharin", "sacerdotal", "sachet", "sack", "sackcloth", "sacrament",
+    "sacred", "sacrafice", "sacrificial", "sacrilege", "sacrisity", "sad", "sadden", "saddle", "saddlebag", "saism", "sadist",
+    "sadly", "sadness", "safari", "safe", "safeguard", "safekeeping", "safely", "safety", "saffron", "sag", "saga",
+    "sagacious", "sagacity", "sage", "sagebrush", "sago", "said", "sail", "sailing", "satire", "steward", "sax",
+    #T
+    "tab", "tabernacle", "table", "tableau", "tablecloth", "tablespoon", "tablet", "tableware", "tabloid",
+    "taboo", "tabular", "Tabulate", "tacit", "taciturn", "tack", "tackle", "tacky", "tact", "tactful", "tactical",
+    "tactician", "tactics", "tactile", "tactless", "tadpole", "taffeta", "taffy", "tag", "tail", "tailgate", "taillight",
+    "tailor", "tailspin", "taint", "take", "takeoff", "takeover", "talc", "tale", "talent", "tale", "tattle", "tax",
+    #U for uuuuuu
+    "udder", "ugliness", "ugly", "ukulele", "ucler", "ulcerate", "ulterior", "ultimate", "ultimately", "ultimatum",
+    "ultra", "ultrasonic", "ultraviolet", "umbilical", "umbra", "umbrage", "umbrella", "umpire", "unabashed", "unable",
+    "unacceptable", "unaccompanied", "unaccountable", "unaccustomed", "unafected", "unafraid", "unaided", "unaltered",
+    "unanimous", "unarmed", "unassuming", "unattached", "utop", "unagree", "unplease", "upper", "ummmm", "unattach",
+    #V for vex or smthing like that
+    "vacancy", "vacant", "vacate", "vacation", "vaccinate", "vaccination", "vaccine", "vacillate", "vauity",
+    "vacuous", "vacuum", "vagabond", "vagary", "vagrancy", "vagrant", "vague", "vaguely", "vain", "vainglorious",
+    "vainly", "valance", "vale", "valediction", "valedictorian", "valentine", "valet", "valiant", "valid", "validate",
+    #W working on cool stuff
+    "wack", "wacky", "wad", "waddle", "wade", "wader", "wafer", "waffle", "waft", "wag", "wage", "wager", "waggish",
+    "waggle", "wagon", "wagtail", "waif", "wail", "wainscot", "waist", "waistband", "waistcoat", "waistline", "wait",
+    "waiter", "waiting", "waitress", "waive", "waiver", "wake", "wakeful", "waken", "wrestle", "west", "western",
+    #X for xcode cuz idk
+    "xenon", "xerox", "xylophone", "xenophobia", "xenophile", "xenolith", "xenogenesis", "xenograft", "xenobiotic",
+    #Y for yellow ducky
+    "yacht", "yak", "yam", "yank", "yard", "yardage", "yardstick", "yarn", "yawn", "year", "yearbook", "yearly",
+    "yearn", "yearning", "yeast", "yell", "yellow", "yelp", "yeoman", "yes", "yesterday", "yet", "yew", "yield",
+    "yielding", "yodel", "yoga", "yogi", "yogurt", "yokie", "yoke", "yonder", "you", "young", "youngster", "your",
+    "youth", "youthful", "yowl", "yucca", "yule", "yuletide",
     #Z for cool zebra
-    "zeal", "zealous", "zebra", "zenith", "zephyr", "zero", "zest", "zigzag", "zinc", "zing", "zipper", "zodiac"
+    "zeal", "zealous", "zebra", "zenith", "zephyr", "zero", "zest", "zigzag", "zinc", "zing", "zipper", "zodiac",
+    "zither", "zoology", "zoom", "zucchini", "zone", "zoo", "zombie", "zestful", "zest", "zero", "zip", "zipper"
 ]
 
 
@@ -163,16 +260,22 @@ class PasswordGenerator:
 
     @classmethod
     def generate_random(cls, policy: PasswordPolicy) -> str:
+        if type(policy.length) is not int:
+            raise ValueError("Password length must be a non-negative integer.")
         minimums = (
             policy.min_upper,
             policy.min_lower,
             policy.min_digits,
             policy.min_symbols,
         )
-        if any(not isinstance(value, int) or value < 0 for value in minimums):
+        if any(type(value) is not int or value < 0 for value in minimums):
             raise ValueError("Minimum character counts must be non-negative integers.")
-        if not isinstance(policy.length, int) or policy.length < 0:
+        if policy.length < 0:
             raise ValueError("Password length must be a non-negative integer.")
+        if not isinstance(policy.custom_symbols, str):
+            raise ValueError("Custom symbols must be a string.")
+        if type(policy.exclude_ambiguous) is not bool:
+            raise ValueError("exclude_ambiguous must be a boolean.")
 
         total_min = (
             policy.min_upper
@@ -236,8 +339,18 @@ class PasswordGenerator:
         capitalize: bool = True,
         include_number: bool = True,
     ) -> str:
+        if type(num_words) is not int:
+            raise ValueError("Number of words must be an integer.")
         if num_words < 3:
             raise ValueError("Passphrases should contain at least 3 words for security.")
+        if not isinstance(separator, str):
+            raise ValueError("Word separator must be a string.")
+        if type(capitalize) is not bool:
+            raise ValueError("capitalize must be a boolean.")
+        if type(include_number) is not bool:
+            raise ValueError("include_number must be a boolean.")
+        if any(not isinstance(word, str) for word in DICEWARE_WORDS):
+            raise RuntimeError("Passphrase word list contains invalid entries.")
 
         words = [secrets.choice(DICEWARE_WORDS) for _ in range(num_words)]
         if capitalize:
@@ -281,7 +394,14 @@ class VaultCrypto:
 
     @staticmethod
     def decrypt(token: str, key: bytes) -> str:
-        raw = base64.b64decode(token.encode("utf-8"))
+        if not isinstance(token, str):
+            raise ValueError("Encrypted token must be a string.")
+        try:
+            raw = base64.b64decode(token.encode("ascii"), validate=True)
+        except (UnicodeEncodeError, ValueError) as exc:
+            raise ValueError("Invalid encrypted token.") from exc
+        if len(raw) < 28:
+            raise ValueError("Invalid encrypted token.")
         nonce, ciphertext = raw[:12], raw[12:]
         aesgcm = AESGCM(key)
         plaintext = aesgcm.decrypt(nonce, ciphertext, None)

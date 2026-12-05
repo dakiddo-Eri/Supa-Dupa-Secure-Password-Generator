@@ -1,4 +1,5 @@
 import base64
+import binascii
 import sqlite3
 from datetime import datetime, timezone
 from cryptography.exceptions import InvalidTag
@@ -59,15 +60,16 @@ class VaultDatabase:
         if not row:
             raise RuntimeError("Vault has not been initialized yet.")
 
-        salt = base64.b64decode(row["salt"].encode("utf-8"))
-        candidate_key = VaultCrypto.derive_key(master_password, salt)
-
         try:
+            salt = base64.b64decode(row["salt"].encode("ascii"), validate=True)
+            if len(salt) != 16:
+                return False
+            candidate_key = VaultCrypto.derive_key(master_password, salt)
             decrypted_canary = VaultCrypto.decrypt(row["canary"], candidate_key)
             if decrypted_canary == self.CANARY_TEXT:
                 self.key = candidate_key
                 return True
-        except InvalidTag:
+        except (InvalidTag, binascii.Error, UnicodeEncodeError, ValueError):
             pass
         return False
 
