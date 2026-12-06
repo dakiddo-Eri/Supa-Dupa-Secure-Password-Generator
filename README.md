@@ -11,6 +11,8 @@ This is a passwored generator / manager in your terminal... becuase why not ykyk
 
 * **View Vault Entries** - A very cool and secure vault where your cool passwords will be encrypted into a database file.
 
+* **Encrypt / Decrypt** - You can also encrypt & decrypt files like .txt, so you can keep those secret love notes locked up and secure. :3
+
 ## What ya get
 This is a one-stop place for you to store your passwords, make passwords, check your passwords, and encrypt them into a very cool database file! :3 
 

@@ -1,5 +1,6 @@
 import getpass
 import sys
+from file_locker import FileLocker
 from rich.console import Console
 from rich.panel import Panel
 from rich.prompt import Confirm, IntPrompt, Prompt
@@ -166,6 +167,46 @@ def flow_view_vault(vault: VaultDatabase):
             else:
                 console.print("[red] Entry not found. [/red]")
 
+def flow_lock_file():
+    console.print("\n[bold cyan]--- Lock / Encrypt a File ---[/bold cyan]")
+    file_path = Prompt.ask("Enter path to file (e.g., notes.txt)").strip('"').strip("'")
+    password = getpass.getpass("Enter file encryption password: ")
+    if len(password) < 8:
+        console.print("[red]Password must be at least 8 characters.[/red]")
+        return
+    confirm_password = getpass.getpass("Confirm file encryption password: ")
+    if password != confirm_password:
+        console.print("[red]Passwords do not match.[/red]")
+        return
+
+    shred = Confirm.ask("Securely overwrite & delete original unencrypted file?", default = False)
+
+    try:
+        with console.status("[bold green]Encrypting file...[/bold green]"):
+            locked_file = FileLocker.lock_file(file_path, password, shred_original = shred)
+        console.print(f"[bold green]File locked successfully:[/bold green] {locked_file}")
+    except (OSError, ValueError) as e:
+        console.print(f"[bold red]Error locking file:[/bold red] {e}")
+
+
+def flow_unlock_file():
+    console.print("\n[bold cyan]--- Unlock / Decrypt a .vglock File ---[/bold cyan]")
+    file_path = Prompt.ask("Enter path to .vglock file").strip('"').strip("'")
+    password = getpass.getpass("Enter file decryption password: ")
+    remove_locked = Confirm.ask("delete the .vglock file after successful unlock?", default = False)
+
+    try:
+        with console.status("[bold green]Decrypting file...[/bold green]"):
+            unlocked_file = FileLocker.unlock_file(
+                file_path,
+                password,
+                delete_locked=remove_locked,
+            )
+        console.print(f"[bold green]:) File unlocked successfully:[/bold green] {unlocked_file}")
+    except (OSError, ValueError, PermissionError) as e:
+        console.print(f"[bold red]Error unlocking file:[/bold red] {e}")
+
+
 def authenticate_vault(vault: VaultDatabase):
     if not vault.is_initialized():
         console.print(Panel("Welcome to VaultGuard! Lets get you set up on that supa secure vault!", style="bold green"))
@@ -210,9 +251,11 @@ def main():
             console.print("2. Generate Diceware Passphrase")
             console.print("3. Audit an Existing Password")
             console.print("4. View Vault Entries")
-            console.print("5. Exit")
+            console.print("5. Lock / Encrypt a File (.txt, .pdf, etc.)")
+            console.print("6. Unlock / Decrypt a .vglock File")
+            console.print("7. Exit")
 
-            choice = Prompt.ask("Select an option", choices=["1", "2", "3", "4", "5"], default="5")
+            choice = Prompt.ask("Select an option", choices=["1", "2", "3", "4", "5", "6", "7"])
 
             if choice == "1":
                 flow_generate_random(vault)
@@ -223,7 +266,11 @@ def main():
             elif choice == "4":
                 flow_view_vault(vault)
             elif choice == "5":
-                console.print("[bold green]Goodbye! Stay secure, and don't get hussed by them scammers![/bold green]")
+                flow_lock_file()
+            elif choice == "6":
+                flow_unlock_file()
+            elif choice == "7":
+                console.print("[cyan]Bue baii, cya soon![/cyan]")
                 break
 
     finally:
