@@ -148,7 +148,7 @@ def flow_view_vault(vault: VaultDatabase):
     console.print(table)
 
     action = Prompt.ask(
-        "Action: [c]opy password by ID, [d]elete entry by ID, [Enter] to return",
+        "Action (c = copy password by ID, d = delete entry by ID, Enter = return)",
         default = ""
     ).lower()
 
@@ -206,6 +206,26 @@ def flow_unlock_file():
     except (OSError, ValueError, PermissionError) as e:
         console.print(f"[bold red]Error unlocking file:[/bold red] {e}")
 
+def flow_add_manual_entry(vault: VaultDatabase):
+    console.print("\n[bold cyan]--- Add Existing Credential to Vault ---[/bold cyan]")
+    service = Prompt.ask("Service / Website name")
+    username = Prompt.ask("Username / Email")
+    password = getpass.getpass("Password (hidden input): ")
+    if not password:
+        console.print("[red]Password cannot be empty.[/red]")
+        return
+
+    notes = Prompt.ask("Optional notes", default = "")
+
+    report = PasswordAuditor.audit(password, check_breaches = False)
+    if report.strength_label in ("VERY WEAK", "WEAK"):
+        console.print(f"[yellow] Note: This password is rated {report.strength_label} ({report.entropy_bits} bits).[/yellow]")
+        if not Confirm.ask("Save anyway?", default = True):
+            return
+
+    vault.add_entry(service, username, password, notes)
+    console.print(f"[bold green] Saved entry for '{service}' to vault.[/bold green]")
+
 
 def authenticate_vault(vault: VaultDatabase):
     if not vault.is_initialized():
@@ -251,11 +271,12 @@ def main():
             console.print("2. Generate Diceware Passphrase")
             console.print("3. Audit an Existing Password")
             console.print("4. View Vault Entries")
-            console.print("5. Lock / Encrypt a File (.txt, .pdf, etc.)")
-            console.print("6. Unlock / Decrypt a .vglock File")
-            console.print("7. Exit")
+            console.print("5. Enter a Vault Entry")
+            console.print("6. Lock / Encrypt a File (.txt, .pdf, etc.)")
+            console.print("7. Unlock / Decrypt a .vglock File")
+            console.print("8. Exit")
 
-            choice = Prompt.ask("Select an option", choices=["1", "2", "3", "4", "5", "6", "7"])
+            choice = Prompt.ask("Select an option", choices=["1", "2", "3", "4", "5", "6", "7", "8"])
 
             if choice == "1":
                 flow_generate_random(vault)
@@ -266,10 +287,12 @@ def main():
             elif choice == "4":
                 flow_view_vault(vault)
             elif choice == "5":
-                flow_lock_file()
+                flow_add_manual_entry(vault)
             elif choice == "6":
-                flow_unlock_file()
+                flow_lock_file()
             elif choice == "7":
+                flow_unlock_file()
+            elif choice == "8":
                 console.print("[cyan]Bue baii, cya soon![/cyan]")
                 break
 
