@@ -17,9 +17,21 @@ vault.db
 *.pfx
 *.secret
 *.credentials
+*.vglock
 
 # Python-generated files and local environments
 __pycache__/
 *.py[cod]
 .venv/
 venv/
+
+# Build and packaging outputs
+/build/
+/dist/
+/main-linux
+/main.spec
+*.exe
+*.dll
+*.so
+*.dylib
+*.app/
