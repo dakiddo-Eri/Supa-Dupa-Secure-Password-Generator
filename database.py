@@ -34,6 +34,16 @@ class VaultDatabase:
                     created_at TEXT NOT NULL
                 )
             """)
+            self.conn.execute("""
+                CREATE TABLE IF NOT EXISTS secure_notes
+                (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    title TEXT NOT NULL,
+                    category TEXT NOT NULL,
+                    encrypted_content TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                )
+            """)
 
     def is_initialized(self) -> bool:
         cur = self.conn.execute("SELECT COUNT(*) FROM metadata")
@@ -118,6 +128,99 @@ class VaultDatabase:
         with self.conn:
             cur = self.conn.execute("DELETE FROM entries WHERE id = ?", (entry_id,))
             return cur.rowcount > 0
+
+    def add_secure_note(self, title: str, category: str, content: str):
+        self._require_unlocked()
+        enc_content = VaultCrypto.encrypt(content, self.key)
+        now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        sql = "INSERT INTO secure_notes (title, category, encrypted_content, created_at) VALUES (?, ?, ?, ?)"
+        with self.conn:
+            self.conn.execute(sql, (title.strip(), category.strip(), enc_content, now))
+
+    def list_secure_notes(self, search_query: str = "") -> list[dict]:
+        self._require_unlocked()
+        if search_query:
+            sql = "SELECT * FROM secure_notes WHERE title LIKE ? OR category LIKE ? ORDER BY title asc"
+            cur = self.conn.execute(sql, (f"%{search_query}%", f"%{search_query}%"))
+        else:
+            cur = self.conn.execute("SELECT * FROM secure_notes ORDER BY title ASC")
+
+        results = []
+        for row in cur.fetchall():
+            results.append({
+                "id": row["id"],
+                "title": row["title"],
+                "category": row["category"],
+                "content": VaultCrypto.decrypt(row["encrypted_content"], self.key),
+                "created_at": row["created_at"],
+            })
+        return results
+
+    def delete_secure_note(self, note_id:int) -> bool:
+        self._require_unlocked()
+        with self.conn:
+            cur = self.conn.execute("DELETE FROM secure_notes WHERE id =  ?", (note_id,))
+            return cur.rowcount > 0
+
+    def change_master_password(self, current_password: str, new_password: str) -> bool:
+        self._require_unlocked()
+
+        row = self.conn.execute("SELECT salt, canary FROM metadata WHERE id = 1").fetchone()
+        if row is None:
+            raise RuntimeError("Vault metadata is missing.")
+
+        try:
+            old_salt = base64.b64decode(row["salt"].encode("ascii"), validate=True)
+            if len(old_salt) != 16:
+                return False
+            verify_key = VaultCrypto.derive_key(current_password, old_salt)
+            if VaultCrypto.decrypt(row["canary"], verify_key) != self.CANARY_TEXT:
+                return False
+        except (InvalidTag, binascii.Error, UnicodeEncodeError, ValueError):
+            return False
+
+        entry_rows = self.conn.execute("SELECT id, encrypted_password, notes FROM entries").fetchall()
+        note_rows = self.conn.execute("SELECT id, encrypted_content FROM secure_notes").fetchall()
+
+        decrypted_entries = [
+            (
+                entry["id"],
+                VaultCrypto.decrypt(entry["encrypted_password"], verify_key),
+                VaultCrypto.decrypt(entry["notes"], verify_key) if entry["notes"] else "",
+            )
+            for entry in entry_rows
+        ]
+        decrypted_notes = [
+            (note["id"], VaultCrypto.decrypt(note["encrypted_content"], verify_key))
+            for note in note_rows
+        ]
+
+        new_salt = VaultCrypto.generate_salt()
+        new_key = VaultCrypto.derive_key(new_password, new_salt)
+        new_canary = VaultCrypto.encrypt(self.CANARY_TEXT, new_key)
+
+        with self.conn:
+            self.conn.execute(
+                "UPDATE metadata SET salt = ?, canary = ? WHERE id = 1",
+                (base64.b64encode(new_salt).decode("utf-8"), new_canary),
+            )
+            for entry_id, plain_pw, plain_notes in decrypted_entries:
+                new_enc_pw = VaultCrypto.encrypt(plain_pw, new_key)
+                new_enc_notes = VaultCrypto.encrypt(plain_notes, new_key) if plain_notes else ""
+                self.conn.execute(
+                    "UPDATE entries SET encrypted_password = ?, notes = ? WHERE id = ?",
+                    (new_enc_pw, new_enc_notes, entry_id),
+                )
+            for note_id, plain_content in decrypted_notes:
+                new_enc_content = VaultCrypto.encrypt(plain_content, new_key)
+                self.conn.execute(
+                    "UPDATE secure_notes SET encrypted_content = ? WHERE id = ?",
+                    (new_enc_content, note_id),
+                )
+
+        self.key = new_key
+        return True
+
 
     def _require_unlocked(self):
         if self.key is None:

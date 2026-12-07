@@ -1,5 +1,7 @@
 import getpass
 import sys
+import os
+import subprocess
 from file_locker import FileLocker
 from rich.console import Console
 from rich.panel import Panel
@@ -227,6 +229,111 @@ def flow_add_manual_entry(vault: VaultDatabase):
     console.print(f"[bold green] Saved entry for '{service}' to vault.[/bold green]")
 
 
+def clear_terminal():
+    command = ["cmd.exe", "/c", "cls"] if os.name == "nt" else ["clear"]
+    subprocess.run(command, check=True)
+
+def flow_secure_notes(vault: VaultDatabase):
+    while True:
+        console.print("\n[bold cyan]--- Encrypted Secure Notes & Recovery Codes ---[/bold cyan]")
+        console.print("  [1] Creat New Secure Note")
+        console.print("  [2] View / Read Saved Notes")
+        console.print("  [3] Back to Main Menu")
+
+        sub = Prompt.ask("Choose an option", choices = ["1", "2", "3",])
+
+        if sub == "1":
+            title = Prompt.ask("Note Title (e.g., GitHub 2FA Recovery Codes)")
+            category = Prompt.ask("Category (e.g., Recovery Codes, Wi-Fi, Crypto, Personal)", default = "General")
+            console.print("[dim]Enter note text below. Type 'END' on a new line when finished:[/dim]")
+
+            lines = []
+            while True:
+                line = input()
+                if line.strip() == "END":
+                    break
+                lines.append(line)
+
+            content = "\n".join(lines).strip()
+            if not content:
+                console.print("[yellow]Empty note discarded.[/yellow]")
+                continue
+
+            vault.add_secure_note(title, category, content)
+            console.print(f"[bold green]Encrypted note '{title}' saved to vault.[/bold green]")
+
+        elif sub == "2":
+            query = Prompt.ask("Filter by title / category (leave blank for all)", default = "")
+            notes = vault.list_secure_notes(query)
+            if not notes:
+                console.print("[yellow]No secure notes found.[/yellow]")
+                continue
+
+            table = Table(title = f"Encrypted Notes ({len(notes)})")
+            table.add_column("ID", style = "dim", width = 4)
+            table.add_column("Title", style = "bold cyan")
+            table.add_column("Category", style = "green")
+            table.add_column("Created", style = "dim")
+
+            for n in notes:
+                table.add_row(str(n["id"]), n["title"], n["category"], n["created_at"])
+            console.print(table)
+
+            act = Prompt.ask(
+                "Action (v = view note by ID, d = delete by ID, Enter = back)",
+                default = ""
+            ).lower().strip()
+
+            if act == "v":
+                target_id = IntPrompt.ask("Enter Note ID to read")
+                match = next((n for n in notes if n["id"] == target_id), None)
+                if match:
+                    console.print(Panel(match["content"], title = f"{match['title']} ({match['category']})", border_style = "magenta"))
+                    Prompt.ask("[dim]Press enter when done reading to wipe screen (not delete)[/dim]", default = "")
+                    clear_terminal()
+                    console.print("[dim]Screen cleared for security.[/dim]")
+                else:
+                    console.print("[red]Note ID not found.[/red]")
+
+            elif act == "d":
+                target_id = IntPrompt.ask("Enter Note ID to delete")
+                if Confirm.ask(f"Permanently delete note #{target_id}?", default = False):
+                    if vault.delete_secure_note(target_id):
+                        console.print("[green]Note deleted.[/green]")
+                    else:
+                        console.print("[red]Note ID not found.[/red]")
+
+        elif sub == "3":
+            break
+
+
+def flow_change_master_password(vault: VaultDatabase):
+    console.print("\n[bold cyan]--- Change Master Password & Re-Key Vault ---[/bold cyan]")
+    console.print("[yellow]Warning: This will re-encrypt every password and secure note with a new key.[/yellow]")
+
+    current_pw = getpass.getpass("Enter CURRENT Master Password: ")
+    new_pw1 = getpass.getpass("Enter NEW Master Password (min 12 chars): ")
+    if len(new_pw1) < 12:
+        console.print("[red]New master password must be at least 12 characters.[/red]")
+        return
+
+    new_pw2 = getpass.getpass("Confirm NEW Master Password: ")
+    if new_pw1 != new_pw2:
+        console.print("[red]New passwords do not match.[/red]")
+        return
+    if new_pw1 == current_pw:
+        console.print("[yellow]New password is the same as your currebnt password.[/yellow]")
+        return
+
+    with console.status("[bold green]Deriving new key & re-encrypting vault...[/bold green]"):
+        success = vault.change_master_password(current_pw, new_pw1)
+
+    if success:
+        console.print("[bold green]Master password changed and all vault records re-encrypted! :3[/bold green]")
+    else:
+        console.print("[bold red]Current master password was incorrect. No changes made.[/bold red]")
+
+
 def authenticate_vault(vault: VaultDatabase):
     if not vault.is_initialized():
         console.print(Panel("Welcome to VaultGuard! Lets get you set up on that supa secure vault!", style="bold green"))
@@ -274,9 +381,14 @@ def main():
             console.print("5. Enter a Vault Entry")
             console.print("6. Lock / Encrypt a File (.txt, .pdf, etc.)")
             console.print("7. Unlock / Decrypt a .vglock File")
-            console.print("8. Exit")
+            console.print("8. Encrypted Secure Notes & Recovery Codes")
+            console.print("9. Change Master Password")
+            console.print("10. Exit")
 
-            choice = Prompt.ask("Select an option", choices=["1", "2", "3", "4", "5", "6", "7", "8"])
+            choice = Prompt.ask(
+                "Select an option",
+                choices=["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
+            )
 
             if choice == "1":
                 flow_generate_random(vault)
@@ -293,6 +405,10 @@ def main():
             elif choice == "7":
                 flow_unlock_file()
             elif choice == "8":
+                flow_secure_notes(vault)
+            elif choice == "9":
+                flow_change_master_password(vault)
+            elif choice == "10":
                 console.print("[cyan]Bue baii, cya soon![/cyan]")
                 break
 
