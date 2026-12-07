@@ -35,3 +35,4 @@ venv/
 *.so
 *.dylib
 *.app/
+*.tar.gz

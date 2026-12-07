@@ -20,6 +20,21 @@ You also get cool colors in your terminal so that is definetly a plus to plain b
 
 This is not done YET, improvements will be made to keep it up to date in case AI does some crazy thing or something.... This is designed to be kept up on top-grade security so your passwords don't go kaboom and very sketch scammers steal your stuff. 
 
+
+| Operating System | File to Download | How to Run |
+| :--- | :--- | :--- |
+| **Windows** | `main.exe` | Double-click `main.exe` (or run `.\main.exe` in PowerShell). |
+| **Linux** | `main-linux` | Open your terminal in the download folder and run:<br>`chmod +x main-linux && ./main-linux` |
+| **macOS** | `main-mac` | Open Terminal in the download folder and run:<br>`chmod +x main-mac && ./main-mac` |
+
+> **Platform Notes:**
+> * **Linux Clipboard Support:** If copying passwords to your clipboard throws an error on Linux, install `xclip` (`sudo apt install xclip`).
+> * **macOS Gatekeeper:** Since this binary is not signed with a paid Apple Developer certificate, macOS may block it on first launch. To open it, **Right-Click `main-mac` -> Click "Open"** (or allow it under *System Settings -> Privacy & Security*).
+> * **Windows SmartScreen:** If Windows Defender pops up a warning on an unrecognized app, click **More info -> Run anyway**. If it is instead that Smart App blocks this, uhh well you either have to run the Python file yourself or turn off Smart App in settings which you can NOT turn back on after you do this unless you reset your computer.
+
+To use, open the compressed files, or just use the .exe if you're on Windows, and double click on the `SupaDupaPassGen.command` file. Wait a while for it to load and you'll be good!
+
+
 ## Disclaimer
 To keep this vault secure, store your master password in a secure place, if someone somehow gets into your computer's terminal with remote access, we can NOT guarentee that this vault will be safe because they already have access to a tool that can make your comupter do absolutely anything at their command. 
 
@@ -35,3 +50,5 @@ To keep this vault secure, store your master password in a secure place, if some
 * **DO NOT AT ALL COST COPY AND PASTE COMMANDS** - Know what the commands do, put it in a command analyzer, ask ChatGPT or smthing, but do not blindly copy and paste commands into your terminal or command shell, that is how you get fried by a virus.
 
 * **Switch to Linux or at least MacOS** - cuz they're cool, trust...
+
+
