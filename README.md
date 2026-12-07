@@ -52,3 +52,16 @@ To keep this vault secure, store your master password in a secure place, if some
 * **Switch to Linux or at least MacOS** - cuz they're cool, trust...
 
 
+## Cool pics :3
+
+![VaultGuard main menu](assets/Screenshot%202026-12-07%20054357.png)
+
+![Vault entries](assets/Screenshot%202026-12-07%20054426.png)
+
+![Encrypted secure note](assets/Screenshot%202026-12-07%20054506.png)
+
+![Random password audit](assets/Screenshot%202026-12-07%20054550.png)
+
+![Existing password audit](assets/Screenshot%202026-12-07%20054619.png)
+
+
